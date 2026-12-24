@@ -99,6 +99,12 @@ export function FlashcardsMode({ rulers, onRecordResult, onExit }: StudyModeProp
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
+      if (
+        e.target instanceof HTMLButtonElement &&
+        (e.code === 'Space' || e.key === 'Enter')
+      ) {
+        return;
+      }
       if (e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault();
         setFlipped((f) => !f);
@@ -292,17 +298,19 @@ export function FlashcardsMode({ rulers, onRecordResult, onExit }: StudyModeProp
 
       {/* 3D Flip Card */}
       <div
+        key={`${current.id}-${index}-${frontSide}`}
         role="button"
         tabIndex={0}
         onClick={() => setFlipped((f) => !f)}
         onKeyDown={(e) => {
           if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
+            e.stopPropagation();
             setFlipped((f) => !f);
           }
         }}
         aria-label="Перевернуть карточку"
-        className="perspective-1000 cursor-pointer select-none outline-none"
+        className="perspective-1000 animate-card-enter cursor-pointer select-none outline-none"
       >
         <div
           className={`transform-style-3d relative min-h-[290px] w-full transition-transform duration-500 sm:min-h-[320px] ${
@@ -310,7 +318,7 @@ export function FlashcardsMode({ rulers, onRecordResult, onExit }: StudyModeProp
           }`}
         >
           {/* Front Face */}
-          <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-6 shadow-md dark:border-stone-800 dark:bg-[#1f1c19]">
+          <div className="backface-hidden card-face-front absolute inset-0 flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-6 shadow-md dark:border-stone-800 dark:bg-[#1f1c19]">
             <div className="flex items-center justify-between gap-2">
               <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
                 {showEraHint ? era.shortTitle : 'Лицевая сторона'}
@@ -351,7 +359,7 @@ export function FlashcardsMode({ rulers, onRecordResult, onExit }: StudyModeProp
           </div>
 
           {/* Back Face */}
-          <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border-2 border-amber-800/30 bg-amber-50/40 p-6 shadow-md dark:border-amber-500/30 dark:bg-[#25201b]">
+          <div className="backface-hidden card-face-back absolute inset-0 flex flex-col justify-between rounded-3xl border-2 border-amber-800/30 bg-amber-50/40 p-6 shadow-md dark:border-amber-500/30 dark:bg-[#25201b]">
             <div className="flex items-center justify-between gap-2">
               <span className="rounded-full bg-amber-900/10 px-3 py-1 text-xs font-medium text-amber-950 dark:bg-amber-500/15 dark:text-amber-300">
                 №{current.order} в хронологии
